@@ -19,5 +19,8 @@ jobs:
       - name: Show repository files
         run: ls -la
 
+      - name: Syntax check
+        run: python -m py_compile app.py
+
       - name: Run unit tests
         run: python -m unittest -v
