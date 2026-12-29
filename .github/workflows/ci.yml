@@ -49,13 +49,12 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push Docker image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          push: true
-          cache-from: type=gha
+  	uses: docker/build-push-action@v6
+  	with:
+    	  context: .
+    	  push: true
+    	  cache-from: type=gha
     	  cache-to: type=gha,mode=max
-          tags: |
-            ghcr.io/alexander-kurochko/git-practice:latest
-            ghcr.io/alexander-kurochko/git-practice:${{ github.sha }}
-
+    	  tags: |
+      	    ghcr.io/alexander-kurochko/git-practice:latest
+      	    ghcr.io/alexander-kurochko/git-practice:${{ github.sha }}
