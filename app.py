@@ -25,7 +25,7 @@ class RequestHandler(BaseHTTPRequestHandler):
             user = get_user_name(user_id)
 
             if user:
-                message = f"User: {user}"
+                message = f"User name: {user}"
                 self.send_response(200)
             else:
                 message = "User not found"
