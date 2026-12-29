@@ -54,6 +54,8 @@ jobs:
         with:
           context: .
           push: true
+	  cache-from: type=gha
+    	  cache-to: type=gha,mode=max
           tags: |
             ghcr.io/alexander-kurochko/git-practice:latest
             ghcr.io/alexander-kurochko/git-practice:${{ github.sha }}
