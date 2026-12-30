@@ -47,14 +47,44 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build and push Docker image
+      - name: Build Docker image
         uses: docker/build-push-action@v6
         with:
           context: .
-          push: true
+          push: false
+          load: true
           cache-from: type=gha
           cache-to: type=gha,mode=max
           tags: |
             ghcr.io/alexander-kurochko/git-practice:latest
             ghcr.io/alexander-kurochko/git-practice:${{ github.sha }}
+
+      - name: Start test container
+        run: |
+          docker run -d \
+            --name git-practice-test \
+            -p 8000:8000 \
+            ghcr.io/alexander-kurochko/git-practice:${{ github.sha }}
+
+      - name: Test application health
+        run: |
+          for i in {1..10}; do
+            if curl --fail http://localhost:8000/health; then
+              echo "Health check passed"
+              exit 0
+            fi
+            sleep 2
+          done
+
+          echo "Health check failed"
+          docker logs git-practice-test
+          exit 1
+
+      - name: Push Docker image to GHCR
+        run: |
+          docker push ghcr.io/alexander-kurochko/git-practice:latest
+          docker push ghcr.io/alexander-kurochko/git-practice:${{ github.sha }}
+
+      - name: Cleanup test container
+        if: always()
+        run: docker rm -f git-practice-test || true
