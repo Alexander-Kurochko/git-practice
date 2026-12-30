@@ -11,6 +11,21 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: devops_db
+          POSTGRES_USER: appuser
+          POSTGRES_PASSWORD: devpass123
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U appuser -d devops_db"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -22,6 +37,25 @@ jobs:
 
       - name: Install Python dependencies
         run: pip install -r requirements.txt
+
+      - name: Prepare test database
+        run: |
+          python - <<'PY'
+          import psycopg
+
+          with psycopg.connect(
+              host="localhost",
+              dbname="devops_db",
+              user="appuser",
+              password="devpass123"
+          ) as conn:
+              conn.execute(
+                  "CREATE TABLE users (id SERIAL PRIMARY KEY, name TEXT NOT NULL)"
+              )
+              conn.execute(
+                  "INSERT INTO users (id, name) VALUES (1, 'Alex')"
+              )
+          PY
 
       - name: Show repository files
         run: ls -la
