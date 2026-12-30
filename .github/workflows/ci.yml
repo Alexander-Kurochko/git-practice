@@ -1,3 +1,4 @@
+
 name: CI-CD
 
 on:
@@ -12,6 +13,15 @@ jobs:
   check:
     runs-on: ubuntu-latest
 
+    # Переменные окружения для Python-тестов
+    env:
+      DB_HOST: localhost
+      DB_PORT: "5432"
+      DB_NAME: devops_db
+      DB_USER: appuser
+      DB_PASSWORD: devpass123
+
+    # PostgreSQL для интеграционного теста
     services:
       postgres:
         image: postgres:16
@@ -26,6 +36,7 @@ jobs:
           --health-interval 5s
           --health-timeout 3s
           --health-retries 10
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -84,6 +95,7 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Build Docker image
         uses: docker/build-push-action@v6
         with:
